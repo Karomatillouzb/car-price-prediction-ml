@@ -140,3 +140,13 @@ form.addEventListener("submit", async (event) => {
     setLoading(false); // vsegda vyklyuchaem loading
   }
 });
+
+const INR_TO_USD = 1 / 92.5; // misol uchun, kursni yangilash kerak
+
+const priceUSD = predictedPrice * INR_TO_USD;
+
+const formattedPrice = new Intl.NumberFormat("en-US", {
+    style: "currency",
+    currency: "USD",
+    maximumFractionDigits: 0
+}).format(priceUSD);
