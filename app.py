@@ -100,9 +100,11 @@ app = FastAPI(title="Used Car Price Estimator API", version="1.0.0")
 # Allow the frontend to call the API from another origin (GitHub Pages, Live Server).
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],
+    allow_origins=[
+        "https://karomatillouzb.github.io"
+    ],
     allow_methods=["GET", "POST"],
-    allow_headers=["*"],
+    allow_headers=["Content-Type"],
 )
 
 
