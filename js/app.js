@@ -7,7 +7,7 @@
 //   bloki: error-box, loading, result, price
 
 // Adres backenda (uznat u Student 4). Posle deploya zamenit na Render URL.
-const API_URL = "http://127.0.0.1:8000/predict";
+const API_URL = "https://ca-81f2327bc2ae4c079ab6ad611ebb8c79.ecs.ap-southeast-2.on.aws/predict";
 
 // ---- Elementy stranitsy ----
 const form = document.getElementById("car-form");
