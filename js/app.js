@@ -1,152 +1,154 @@
-// ===== script.js — Student 2: validation + API requests =====
-// Tolko logika: chitaem formu -> validiruem -> otpravlyaem na API -> pokazyvaem rezultat.
-// Dizajna/animatsij zdes net.
-//
-// Nuzhnye id v index.html:
-//   forma: car-form | polya: year, km_driven, fuel, seller_type, transmission, owner
-//   bloki: error-box, loading, result, price
-
-// Adres backenda (uznat u Student 4). Posle deploya zamenit na Render URL.
-const API_URL = "https://ca-81f2327bc2ae4c079ab6ad611ebb8c79.ecs.ap-southeast-2.on.aws/predict";
-
-// ---- Elementy stranitsy ----
+const API_BASE = "https://ca-81f2327bc2ae4c079ab6ad611ebb8c79.ecs.ap-southeast-2.on.aws";
 const form = document.getElementById("car-form");
 const errorBox = document.getElementById("error-box");
 const loading = document.getElementById("loading");
 const resultBox = document.getElementById("result");
 const priceEl = document.getElementById("price");
+const brandSelect = document.getElementById("brand");
 
-// ---- Dopustimye znacheniya (kak v dataset CarDekho) ----
-const FUELS = ["Petrol", "Diesel", "CNG", "LPG", "Electric"];
-const SELLERS = ["Individual", "Dealer", "Trustmark Dealer"];
-const TRANSMISSIONS = ["Manual", "Automatic"];
-const OWNERS = [
-  "First Owner",
-  "Second Owner",
-  "Third Owner",
-  "Fourth & Above Owner",
-  "Test Drive Car",
-];
+const currentYear = new Date().getFullYear();
+const allowed = {
+  fuel: ["Petrol", "Diesel", "CNG", "LPG", "Electric"],
+  seller_type: ["Individual", "Dealer", "Trustmark Dealer"],
+  transmission: ["Manual", "Automatic"],
+  owner: ["First Owner", "Second Owner", "Third Owner", "Fourth & Above Owner", "Test Drive Car"]
+};
 
-const MIN_YEAR = 1990;
-const MAX_KM = 1000000;
-const CURRENT_YEAR = new Date().getFullYear();
+async function loadOptions() {
+  try {
+    const response = await fetch(`${API_BASE}/options`);
+    if (!response.ok) throw new Error("Could not load form options.");
+    const options = await response.json();
+    brandSelect.innerHTML = '<option value="">Select brand</option>';
+    (options.brand || []).forEach((brand) => {
+      if (brand === "Other") return;
+      const option = document.createElement("option");
+      option.value = brand;
+      option.textContent = brand;
+      brandSelect.appendChild(option);
+    });
+    const other = document.createElement("option");
+    other.value = "Other";
+    other.textContent = "Other";
+    brandSelect.appendChild(other);
+  } catch (error) {
+    brandSelect.innerHTML = '<option value="">Brand list unavailable</option>';
+    showErrors([`${error.message} You can still check the API connection.`]);
+  }
+}
 
-// 1) Chitaem dannye iz formy
 function readFormData() {
   return {
     year: Number(document.getElementById("year").value),
+    brand: brandSelect.value,
     km_driven: Number(document.getElementById("km_driven").value),
     fuel: document.getElementById("fuel").value,
     seller_type: document.getElementById("seller_type").value,
     transmission: document.getElementById("transmission").value,
-    owner: document.getElementById("owner").value,
+    owner: document.getElementById("owner").value
   };
 }
 
-// 2) Validatsiya: vozvrashaet spisok oshibok (pustoj spisok = vse horosho)
 function validate(data) {
   const errors = [];
-  const yearRaw = document.getElementById("year").value;
-  const kmRaw = document.getElementById("km_driven").value;
+  const yearRaw = document.getElementById("year").value.trim();
+  const kmRaw = document.getElementById("km_driven").value.trim();
 
-  // Year
-  if (yearRaw === "") {
-    errors.push("Manufacturing year is required.");
-  } else if (!Number.isInteger(data.year)) {
-    errors.push("Year must be a whole number.");
-  } else if (data.year < MIN_YEAR || data.year > CURRENT_YEAR) {
-    errors.push(`Year must be between ${MIN_YEAR} and ${CURRENT_YEAR}.`);
+  if (!yearRaw || !Number.isInteger(data.year) || data.year < 1990 || data.year > currentYear) {
+    errors.push(`Manufacturing year must be between 1990 and ${currentYear}.`);
   }
-
-  // Kilometers
-  if (kmRaw === "" || Number.isNaN(data.km_driven)) {
-    errors.push("Kilometers driven is required.");
-  } else if (data.km_driven < 0) {
-    errors.push("Kilometers cannot be negative.");
-  } else if (data.km_driven > MAX_KM) {
-    errors.push("Kilometers value is too large (max 1,000,000).");
+  if (!kmRaw || !Number.isFinite(data.km_driven) || data.km_driven < 0 || data.km_driven > 1000000) {
+    errors.push("Kilometers driven must be between 0 and 1,000,000.");
   }
-
-  // Dropdowns
-  if (!FUELS.includes(data.fuel)) errors.push("Please select a fuel type.");
-  if (!SELLERS.includes(data.seller_type)) errors.push("Please select a seller type.");
-  if (!TRANSMISSIONS.includes(data.transmission)) errors.push("Please select a transmission.");
-  if (!OWNERS.includes(data.owner)) errors.push("Please select number of previous owners.");
-
+  if (!data.brand) errors.push("Please select a car brand.");
+  Object.entries(allowed).forEach(([key, values]) => {
+    if (!values.includes(data[key])) errors.push(`Please select a valid ${key.replace("_", " ")}.`);
+  });
   return errors;
 }
 
-// 3) Pokaz / skrytie oshibok i loading (tolko vkl/vykl blokov)
 function showErrors(messages) {
-  errorBox.innerHTML = messages.map((m) => `<p>${m}</p>`).join("");
+  errorBox.replaceChildren();
+  messages.forEach((message) => {
+    const p = document.createElement("p");
+    p.textContent = message;
+    errorBox.appendChild(p);
+  });
   errorBox.hidden = false;
 }
 function clearErrors() {
-  errorBox.innerHTML = "";
+  errorBox.replaceChildren();
   errorBox.hidden = true;
 }
-function setLoading(isLoading) {
-  loading.hidden = !isLoading;
-  // Blokiruem knopku, chtoby ne otpravlyali zapros dvazhdy
-  form.querySelector("button[type='submit']").disabled = isLoading;
+function setLoading(active) {
+  loading.hidden = !active;
+  form.querySelector("button[type='submit']").disabled = active;
 }
 
-// 4) Otpravka JSON-zaprosa na backend (POST /predict)
 async function requestPrediction(data) {
-  const response = await fetch(API_URL, {
+  const response = await fetch(`${API_BASE}/predict`, {
     method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(data), // obekt JS -> JSON-stroka
+    headers: {"Content-Type": "application/json"},
+    body: JSON.stringify(data)
   });
-
+  const result = await response.json();
   if (!response.ok) {
-    throw new Error(`Server error (${response.status}). Please try again.`);
+    const detail = result.errors?.join(" ") || result.message || `Server error (${response.status}).`;
+    throw new Error(detail);
   }
-  return await response.json(); // { predicted_price, currency, status }
+  return result;
 }
 
-// 5) Pokazat predskazannuyu tsenu
 function showResult(result) {
-  const formatted = Number(result.predicted_price).toLocaleString("en-US");
-  priceEl.textContent = `₹ ${formatted}`;
+  const amount = Number(result.predicted_price);
+  if (!Number.isFinite(amount)) throw new Error("The API returned an invalid price.");
+  priceEl.textContent = new Intl.NumberFormat("en-IN", {
+    style: "currency", currency: result.currency || "INR", maximumFractionDigits: 0
+  }).format(amount);
   resultBox.hidden = false;
 }
 
-// 6) Glavnyj obrabotchik: nazhatie "Predict Price"
 form.addEventListener("submit", async (event) => {
-  event.preventDefault(); // ne perezagruzhat stranitsu
+  event.preventDefault();
   clearErrors();
   resultBox.hidden = true;
-
   const data = readFormData();
   const errors = validate(data);
-  if (errors.length > 0) {
-    showErrors(errors);
-    return; // oshibki est — na server ne otpravlyaem
-  }
+  if (errors.length) return showErrors(errors);
 
   setLoading(true);
   try {
     const result = await requestPrediction(data);
-    if (result.status !== "success") {
-      throw new Error("Prediction failed. Please check your input.");
-    }
+    if (result.status !== "success") throw new Error(result.message || "Prediction failed.");
     showResult(result);
-  } catch (err) {
-    // server ne otvechaet ili oshibka API
-    showErrors([err.message || "Could not connect to the server."]);
+  } catch (error) {
+    showErrors([error.message || "Could not connect to the prediction API."]);
   } finally {
-    setLoading(false); // vsegda vyklyuchaem loading
+    setLoading(false);
   }
 });
 
-const INR_TO_USD = 1 / 92.5; // misol uchun, kursni yangilash kerak
+async function loadStatistics() {
+  const message = document.getElementById("stats-message");
+  try {
+    const response = await fetch(`${API_BASE}/statistics`);
+    if (!response.ok) throw new Error("Statistics are not available yet. Retrain the model with the updated model.py file.");
+    const stats = await response.json();
+    document.getElementById("test-r2").textContent = Number(stats.test_r2).toFixed(3);
+    document.getElementById("test-mae").textContent = Number(stats.test_mae).toFixed(3);
+    document.getElementById("test-rmse").textContent = Number(stats.test_rmse).toFixed(3);
+    document.getElementById("rows-count").textContent = Number(stats.training_rows).toLocaleString();
+    document.getElementById("train-r2").textContent = Number(stats.train_r2).toFixed(3);
+    document.getElementById("test-r2-bar-label").textContent = Number(stats.test_r2).toFixed(3);
+    document.getElementById("train-r2-bar").style.width = `${Math.max(0, Math.min(100, stats.train_r2 * 100))}%`;
+    document.getElementById("test-r2-bar").style.width = `${Math.max(0, Math.min(100, stats.test_r2 * 100))}%`;
+    document.getElementById("metrics-scale").textContent =
+      `MAE and RMSE are measured on the log1p(selling_price) scale, as used during model evaluation.`;
+  } catch (error) {
+    message.textContent = error.message;
+    message.hidden = false;
+  }
+}
 
-const priceUSD = predictedPrice * INR_TO_USD;
-
-const formattedPrice = new Intl.NumberFormat("en-US", {
-    style: "currency",
-    currency: "USD",
-    maximumFractionDigits: 0
-}).format(priceUSD);
+loadOptions();
+loadStatistics();
