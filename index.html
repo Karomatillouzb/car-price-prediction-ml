@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Used Car Price Estimator</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <main class="hero">
+    <img class="spider" src="assets/spider.png" alt="">
+
+    <!-- Title (top left) -->
+    <header class="hero__title">
+      <h1>USED CAR<br>PRICE ESTIMATOR</h1>
+      <p>FIND OUT WHAT YOUR CAR IS WORTH</p>
+    </header>
+
+    <!-- Car + white ring under it -->
+    <div class="stage" aria-hidden="true">
+      <img class="stage__car" src="assets/car1.png" alt="">
+      <div class="stage__ring"></div>
+    </div>
+
+    <!-- Form on the right: glass effect with blur -->
+    <section class="panel">
+      <h2>Estimate your car</h2>
+
+      <form id="car-form" novalidate>
+        <div class="field">
+          <label for="year">Manufacturing Year</label>
+          <input type="number" id="year" name="year" placeholder="e.g. 2018">
+        </div>
+
+        <div class="field">
+          <label for="km_driven">Kilometers Driven</label>
+          <input type="number" id="km_driven" name="km_driven" placeholder="e.g. 45000">
+        </div>
+
+        <div class="field">
+          <label for="fuel">Fuel Type</label>
+          <select id="fuel" name="fuel">
+            <option value="">Select fuel</option>
+            <option>Petrol</option>
+            <option>Diesel</option>
+            <option>CNG</option>
+            <option>LPG</option>
+            <option>Electric</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="seller_type">Seller Type</label>
+          <select id="seller_type" name="seller_type">
+            <option value="">Select seller</option>
+            <option>Individual</option>
+            <option>Dealer</option>
+            <option>Trustmark Dealer</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="transmission">Transmission</label>
+          <select id="transmission" name="transmission">
+            <option value="">Select transmission</option>
+            <option>Manual</option>
+            <option>Automatic</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="owner">Previous Owners</label>
+          <select id="owner" name="owner">
+            <option value="">Select owners</option>
+            <option>First Owner</option>
+            <option>Second Owner</option>
+            <option>Third Owner</option>
+            <option>Fourth &amp; Above Owner</option>
+            <option>Test Drive Car</option>
+          </select>
+        </div>
+
+        <!-- These two boxes are for Student 2's JavaScript (hidden for now) -->
+        <div id="error-box" class="error-box" hidden></div>
+        <div id="loading" class="loading" hidden>Calculating...</div>
+
+        <button type="submit" class="btn">Predict Price</button>
+      </form>
+
+      <!-- Result: the price is only a design placeholder -->
+      <div id="result" class="result">
+        <p class="result__label">Estimated Car Price</p>
+        <p class="result__price" id="price">₹ 450,000</p>
+        <p class="result__note">Your car's estimated market value</p>
+      </div>
+    </section>
+
+  </main>
+
+  <script src="jss/script.jss"></script>
+</body>
+</html>
