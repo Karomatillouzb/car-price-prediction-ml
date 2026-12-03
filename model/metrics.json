@@ -1,0 +1,11 @@
+{
+    "train_mae": 0.3009703752803214,
+    "train_rmse": 0.38461184579620433,
+    "train_r2": 0.7769204085715121,
+    "test_mae": 0.30699511936900487,
+    "test_rmse": 0.39043135534942647,
+    "test_r2": 0.7776968819066712,
+    "training_rows": 2861,
+    "testing_rows": 716,
+    "metric_scale": "log1p(selling_price)"
+}

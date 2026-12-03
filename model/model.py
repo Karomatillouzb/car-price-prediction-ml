@@ -5,6 +5,7 @@ import numpy as np
 import matplotlib.pyplot as plt
 import seaborn as sns
 import pickle
+import json
 
 from pathlib import Path
 
@@ -276,3 +277,21 @@ with open(MODEL_PATH, "wb") as file:
 
 print("\nmodel saved successfully!")
 print("saved location:", MODEL_PATH)
+
+# save real evaluation metrics for the frontend statistics section
+METRICS_PATH = MODEL_PATH.parent / "metrics.json"
+metrics = {
+    "train_mae": float(train_mae),
+    "train_rmse": float(train_rmse),
+    "train_r2": float(train_r2),
+    "test_mae": float(test_mae),
+    "test_rmse": float(test_rmse),
+    "test_r2": float(test_r2),
+    "training_rows": int(len(X_train)),
+    "testing_rows": int(len(X_test)),
+    "metric_scale": "log1p(selling_price)"
+}
+with open(METRICS_PATH, "w", encoding="utf-8") as file:
+    json.dump(metrics, file, indent=4)
+
+print("metrics saved successfully:", METRICS_PATH)

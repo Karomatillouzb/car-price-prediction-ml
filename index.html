@@ -3,156 +3,81 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#3d0912">
-  <title>Used Car Price Estimator</title>
+  <meta name="theme-color" content="#101923">
+  <meta name="description" content="Estimate the market value of a used car with machine learning.">
+  <title>Used Car Price Estimator | AutoValue</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
   <header class="topbar">
-    <a class="brand-mark" href="#introduction" aria-label="Used Car Price Estimator home">
-      <img src="assets/spider.png" alt="Spider-Man inspired spider logo">
-      <span>CAR<span class="accent">SENSE</span></span>
+    <a class="brand-mark" href="#introduction" aria-label="AutoValue home">
+      <span class="brand-icon" aria-hidden="true"><svg viewBox="0 0 48 48"><path d="M7 27.5 10.5 18a5 5 0 0 1 4.7-3.3h17.6a5 5 0 0 1 4.7 3.3L41 27.5v9H7z"/><path d="M10 27h28M14 14.7l2.5 12M34 14.7 31.5 27M12 36.5v3M36 36.5v3"/><circle cx="14" cy="32.5" r="2.2"/><circle cx="34" cy="32.5" r="2.2"/></svg></span>
+      <span>AUTO<span class="accent">VALUE</span></span>
     </a>
-    <nav aria-label="Main navigation">
-      <a href="#introduction">Introduction</a>
-      <a href="#predict">Predict</a>
-      <a href="#statistics">Statistics</a>
-    </nav>
+    <nav aria-label="Main navigation"><a href="#introduction">Introduction</a><a href="#predict">Predict</a><a href="#statistics">Statistics</a></nav>
   </header>
-
   <main>
     <section class="hero section" id="introduction">
       <div class="hero-copy">
-        <p class="eyebrow">LINEAR REGRESSION · MACHINE LEARNING</p>
-        <h1>Know your car’s<br><span>real value.</span></h1>
-        <p class="hero-description">
-          Estimate a used car's market price using its manufacturing year,
-          mileage, brand and other important details.
-        </p>
-        <a class="primary-link" href="#predict">Estimate my car <span aria-hidden="true">→</span></a>
-        <div class="hero-points">
-          <div><strong>01</strong><span>Enter car details</span></div>
-          <div><strong>02</strong><span>Run the ML model</span></div>
-          <div><strong>03</strong><span>Get an estimate</span></div>
-        </div>
+        <p class="eyebrow">MACHINE LEARNING · USED CAR MARKET</p>
+        <h1>Find the value<br>behind <span>every drive.</span></h1>
+        <p class="hero-description">Estimate a used car's selling price using its brand, manufacturing year, mileage and key vehicle details.</p>
+        <a class="primary-link" href="#predict">Estimate your car <span aria-hidden="true">→</span></a>
+        <div class="hero-points"><div><strong>01</strong><span>Choose your car</span></div><div><strong>02</strong><span>Enter its details</span></div><div><strong>03</strong><span>Get an estimate</span></div></div>
       </div>
-      <div class="hero-visual">
-        <div class="visual-glow"></div>
-        <img class="hero-car" src="assets/car1.png" alt="Car">
-        <div class="visual-caption"><span class="live-dot"></span> AI-POWERED PRICE ESTIMATION</div>
+      <div class="hero-visual" id="hero-visual" aria-label="Selected car visual">
+        <div class="visual-shade"></div>
+        <div class="hero-car-label"><span class="live-dot"></span><span id="hero-car-name">YOUR NEXT CAR</span></div>
+        <div class="hero-caption">A SMARTER WAY TO VALUE USED CARS</div>
       </div>
     </section>
-
-    <section class="section predict-section" id="predict">
-      <div class="section-heading">
-        <p class="eyebrow">PRICE CALCULATOR</p>
-        <h2>Predict your car price</h2>
-        <p>Complete the details below to receive an estimated price.</p>
-      </div>
-
+    <section class="section content-section" id="predict">
+      <div class="section-heading"><p class="eyebrow">PRICE CALCULATOR</p><h2>Estimate your car's value</h2><p>Enter the vehicle information. The model will calculate an estimated selling price.</p></div>
       <div class="predict-layout">
-        <form id="car-form" class="form-card" novalidate>
+        <form id="car-form" class="surface-card form-card" novalidate>
+          <div class="card-heading"><div><span class="step-tag">CAR DETAILS</span><h3>Vehicle information</h3></div><span class="card-symbol">01</span></div>
           <div class="form-grid">
-            <div class="field">
-              <label for="year">Manufacturing Year</label>
-              <input type="number" id="year" name="year" min="1990" placeholder="e.g. 2018" required>
-            </div>
-            <div class="field">
-              <label for="brand">Car Brand</label>
-              <select id="brand" name="brand" required>
-                <option value="">Loading brands...</option>
-              </select>
-            </div>
-            <div class="field">
-              <label for="km_driven">Kilometers Driven</label>
-              <input type="number" id="km_driven" name="km_driven" min="0" max="1000000" placeholder="e.g. 45000" required>
-            </div>
-            <div class="field">
-              <label for="fuel">Fuel Type</label>
-              <select id="fuel" name="fuel" required>
-                <option value="">Select fuel</option>
-                <option>Petrol</option><option>Diesel</option><option>CNG</option><option>LPG</option><option>Electric</option>
-              </select>
-            </div>
-            <div class="field">
-              <label for="seller_type">Seller Type</label>
-              <select id="seller_type" name="seller_type" required>
-                <option value="">Select seller</option>
-                <option>Individual</option><option>Dealer</option><option>Trustmark Dealer</option>
-              </select>
-            </div>
-            <div class="field">
-              <label for="transmission">Transmission</label>
-              <select id="transmission" name="transmission" required>
-                <option value="">Select transmission</option>
-                <option>Manual</option><option>Automatic</option>
-              </select>
-            </div>
-            <div class="field field-full">
-              <label for="owner">Previous Owners</label>
-              <select id="owner" name="owner" required>
-                <option value="">Select previous owners</option>
-                <option>First Owner</option><option>Second Owner</option><option>Third Owner</option>
-                <option>Fourth &amp; Above Owner</option><option>Test Drive Car</option>
-              </select>
-            </div>
+            <div class="field"><label for="brand">Car Brand</label><select id="brand" name="brand" required><option value="">Loading brands...</option></select></div>
+            <div class="field"><label for="year">Manufacturing Year</label><input type="number" id="year" name="year" min="1990" placeholder="e.g. 2018" required></div>
+            <div class="field"><label for="km_driven">Kilometers Driven</label><input type="number" id="km_driven" name="km_driven" min="0" max="1000000" placeholder="e.g. 45000" required></div>
+            <div class="field"><label for="fuel">Fuel Type</label><select id="fuel" name="fuel" required><option value="">Select fuel</option><option>Petrol</option><option>Diesel</option><option>CNG</option><option>LPG</option><option>Electric</option></select></div>
+            <div class="field"><label for="seller_type">Seller Type</label><select id="seller_type" name="seller_type" required><option value="">Select seller</option><option>Individual</option><option>Dealer</option><option>Trustmark Dealer</option></select></div>
+            <div class="field"><label for="transmission">Transmission</label><select id="transmission" name="transmission" required><option value="">Select transmission</option><option>Manual</option><option>Automatic</option></select></div>
+            <div class="field field-full"><label for="owner">Previous Owners</label><select id="owner" name="owner" required><option value="">Select previous owners</option><option>First Owner</option><option>Second Owner</option><option>Third Owner</option><option>Fourth &amp; Above Owner</option><option>Test Drive Car</option></select></div>
           </div>
-
           <div id="error-box" class="message error-box" role="alert" hidden></div>
-          <p id="loading" class="loading" hidden>Calculating estimated price...</p>
-          <button type="submit" class="submit-btn">Predict Price <span aria-hidden="true">→</span></button>
-
-          <div id="result" class="result-card" hidden aria-live="polite">
-            <p class="result-label">ESTIMATED CAR PRICE</p>
-            <p class="result-price" id="price">—</p>
-            <p class="result-note" id="price-note">Estimated value based on the details you entered.</p>
-          </div>
+          <p id="loading" class="loading" hidden>Calculating your estimate...</p>
+          <button type="submit" class="submit-btn">Calculate estimated price <span aria-hidden="true">→</span></button>
+          <div id="result" class="result-card" hidden aria-live="polite"><p class="result-label">ESTIMATED SELLING PRICE</p><p class="result-price" id="price">—</p><p class="result-note" id="price-note">Based on the vehicle details you provided.</p></div>
         </form>
-
-        <aside class="info-card">
-          <div class="info-icon">✦</div>
-          <p class="eyebrow">HOW IT WORKS</p>
-          <h3>Simple details.<br>Smart estimate.</h3>
-          <p>The model processes your car information through the same preprocessing pipeline used during training, then predicts its estimated selling price.</p>
-          <ul>
-            <li>Linear Regression model</li>
-            <li>Brand-aware prediction</li>
-            <li>Instant API response</li>
-          </ul>
-          <p class="currency-note">Prices are returned in Indian Rupees (INR), matching the source dataset.</p>
+        <aside class="surface-card info-card">
+          <div class="info-icon" aria-hidden="true">⌁</div><p class="eyebrow">HOW IT WORKS</p><h3>Every car has<br>its own value.</h3>
+          <p>AutoValue uses a trained machine-learning pipeline to process the details you enter and estimate a likely selling price.</p>
+          <ul><li>Multiple car brands</li><li>Brand-aware prediction</li><li>Instant API response</li></ul>
+          <div class="info-footer"><span class="info-dot"></span> Powered by a Linear Regression model</div>
         </aside>
       </div>
     </section>
-
-    <section class="section stats-section" id="statistics">
-      <div class="section-heading">
-        <p class="eyebrow">MODEL PERFORMANCE</p>
-        <h2>Statistics</h2>
-        <p>Evaluation metrics generated from the model's training and test split.</p>
-      </div>
-      <div id="stats-message" class="message" hidden></div>
+    <section class="section content-section statistics-section" id="statistics">
+      <div class="section-heading"><p class="eyebrow">MODEL PERFORMANCE</p><h2>Model statistics</h2><p>Evaluation results loaded from the model's training metrics.</p></div>
+      <div id="stats-message" class="message stats-message" hidden></div>
       <div class="stats-grid">
-        <article class="stat-card"><span>Test R²</span><strong id="test-r2">—</strong><small>Explained variance</small></article>
-        <article class="stat-card"><span>Test MAE</span><strong id="test-mae">—</strong><small>Mean absolute error</small></article>
-        <article class="stat-card"><span>Test RMSE</span><strong id="test-rmse">—</strong><small>Root mean squared error</small></article>
-        <article class="stat-card"><span>Training rows</span><strong id="rows-count">—</strong><small>Rows used for model training</small></article>
+        <article class="surface-card stat-card"><span>Test R²</span><strong id="test-r2">—</strong><small>Model fit on test data</small></article>
+        <article class="surface-card stat-card"><span>Test MAE</span><strong id="test-mae">—</strong><small>Log-scale error</small></article>
+        <article class="surface-card stat-card"><span>Test RMSE</span><strong id="test-rmse">—</strong><small>Log-scale error</small></article>
+        <article class="surface-card stat-card"><span>Training rows</span><strong id="rows-count">—</strong><small>Rows used for training</small></article>
       </div>
-      <div class="chart-card">
-        <div>
-          <p class="eyebrow">MODEL COMPARISON</p>
-          <h3>Training vs testing R²</h3>
-          <p class="chart-note">Higher R² indicates a better fit. Values are loaded from the model's metrics file.</p>
-        </div>
-        <div class="r2-chart">
-          <div class="bar-row"><span>Training</span><div class="bar-track"><div id="train-r2-bar" class="bar-fill"></div></div><b id="train-r2">—</b></div>
-          <div class="bar-row"><span>Testing</span><div class="bar-track"><div id="test-r2-bar" class="bar-fill"></div></div><b id="test-r2-bar-label">—</b></div>
-        </div>
-        <p id="metrics-scale" class="metrics-scale"></p>
+      <div class="surface-card chart-card">
+        <div><p class="eyebrow">MODEL COMPARISON</p><h3>Training vs testing R²</h3><p class="chart-note">R² shows how much variation in the target is explained by the model. Higher is better.</p></div>
+        <div class="r2-chart"><div class="bar-row"><span>Training</span><div class="bar-track"><div id="train-r2-bar" class="bar-fill"></div></div><b id="train-r2">—</b></div><div class="bar-row"><span>Testing</span><div class="bar-track"><div id="test-r2-bar" class="bar-fill"></div></div><b id="test-r2-bar-label">—</b></div></div>
+        <p id="metrics-scale" class="metrics-scale">MAE and RMSE are shown on the log1p target scale.</p>
       </div>
     </section>
   </main>
-
-  <footer><span>CAR<span class="accent">SENSE</span></span><span>Used Car Price Estimator · Linear Regression Project</span></footer>
+  <footer><span>AUTO<span class="accent">VALUE</span></span><span>Used Car Price Estimator · Machine Learning Project</span></footer>
   <script src="js/app.js"></script>
 </body>
 </html>

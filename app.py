@@ -17,7 +17,7 @@ from pydantic import BaseModel, Field
 BASE_DIR = Path(__file__).resolve().parent
 MODEL_DIR = BASE_DIR / "model"
 MODEL_PATH = MODEL_DIR / "model.pkl"
-METRICS_PATH = MODEL_DIR / "metrics.json"
+METRICS_PATH = Path(__file__).resolve().parent / "model" / "metrics.json"
 CURRENT_YEAR = date.today().year
 
 FuelType = Literal["Petrol", "Diesel", "CNG", "LPG", "Electric"]
@@ -99,9 +99,26 @@ def options():
 @app.get("/statistics")
 def statistics():
     if not METRICS_PATH.exists():
-        return JSONResponse(status_code=503, content={"status": "error", "message": "Metrics file not found. Run model/model.py to generate it."})
+        return JSONResponse(
+            status_code=503,
+            content={"message": "metrics.json file not found"}
+        )
+
     with open(METRICS_PATH, "r", encoding="utf-8") as file:
-        return json.load(file)
+        metrics = json.load(file)
+
+    # Return the metrics exactly as saved; MAE and RMSE are on the log1p scale.
+    return {
+        "train_r2": metrics["train_r2"],
+        "test_r2": metrics["test_r2"],
+        "train_mae": metrics["train_mae"],
+        "train_rmse": metrics["train_rmse"],
+        "test_mae": metrics["test_mae"],
+        "test_rmse": metrics["test_rmse"],
+        "training_rows": metrics["training_rows"],
+        "testing_rows": metrics["testing_rows"],
+        "metric_scale": metrics.get("metric_scale", "log1p(selling_price)")
+    }
 
 @app.post("/predict")
 def predict(car: CarInput):

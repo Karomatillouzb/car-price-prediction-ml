@@ -1,15 +1,15 @@
 const API_BASE = "https://ca-81f2327bc2ae4c079ab6ad611ebb8c79.ecs.ap-southeast-2.on.aws";
 
-// Approximate fixed conversion. Update this when the exchange rate changes.
-const INR_PER_USD = 83.5;
 const form = document.getElementById("car-form");
 const errorBox = document.getElementById("error-box");
 const loading = document.getElementById("loading");
 const resultBox = document.getElementById("result");
 const priceEl = document.getElementById("price");
 const brandSelect = document.getElementById("brand");
-
+const heroVisual = document.getElementById("hero-visual");
+const heroCarName = document.getElementById("hero-car-name");
 const currentYear = new Date().getFullYear();
+
 const allowed = {
   fuel: ["Petrol", "Diesel", "CNG", "LPG", "Electric"],
   seller_type: ["Individual", "Dealer", "Trustmark Dealer"],
@@ -17,26 +17,51 @@ const allowed = {
   owner: ["First Owner", "Second Owner", "Third Owner", "Fourth & Above Owner", "Test Drive Car"]
 };
 
+// Brand-specific hero photos; unknown brands use the general car image.
+const brandImages = {
+  bmw: "photo-1555215695-3004980ad54e",
+  audi: "photo-1606664515524-ed2f786a0bd6",
+  mercedes: "photo-1618843479313-40f8afb4b4d8",
+  "mercedes-benz": "photo-1618843479313-40f8afb4b4d8",
+  toyota: "photo-1621007947382-bb3c3994e3fb",
+  honda: "photo-1594070319944-7c0cbebb6f58",
+  volkswagen: "photo-1549317661-bd32c8ce0db2",
+  ford: "photo-1492144534655-ae79c964c9d7",
+  hyundai: "photo-1609521263047-f8f205293f24",
+  kia: "photo-1609521263047-f8f205293f24",
+  tesla: "photo-1560958089-b8a1929cea89",
+  skoda: "photo-1549317661-bd32c8ce0db2",
+  renault: "photo-1492144534655-ae79c964c9d7",
+  nissan: "photo-1519641471654-76ce0107ad1b",
+  mahindra: "photo-1519641471654-76ce0107ad1b",
+  maruti: "photo-1492144534655-ae79c964c9d7"
+};
+const defaultCarImage = "photo-1492144534655-ae79c964c9d7";
+
+function setHeroForBrand(brand) {
+  const cleanBrand = (brand || "").trim();
+  const key = cleanBrand.toLowerCase();
+  const imageId = brandImages[key] || defaultCarImage;
+  const imageUrl = `https://images.unsplash.com/${imageId}?auto=format&fit=crop&w=1600&q=85`;
+  heroVisual.style.backgroundImage =
+    `linear-gradient(90deg,rgba(7,14,21,.10),rgba(7,14,21,.12)),url("${imageUrl}")`;
+  heroCarName.textContent = cleanBrand ? `${cleanBrand.toUpperCase()} SELECTED` : "YOUR NEXT CAR";
+}
+
 async function loadOptions() {
   try {
     const response = await fetch(`${API_BASE}/options`);
-    if (!response.ok) throw new Error("Could not load form options.");
+    if (!response.ok) throw new Error("Could not load car brands from the API.");
     const options = await response.json();
-    brandSelect.innerHTML = '<option value="">Select brand</option>';
+    brandSelect.replaceChildren(new Option("Select brand", ""));
     (options.brand || []).forEach((brand) => {
       if (brand === "Other") return;
-      const option = document.createElement("option");
-      option.value = brand;
-      option.textContent = brand;
-      brandSelect.appendChild(option);
+      brandSelect.add(new Option(brand, brand));
     });
-    const other = document.createElement("option");
-    other.value = "Other";
-    other.textContent = "Other";
-    brandSelect.appendChild(other);
+    if ((options.brand || []).includes("Other")) brandSelect.add(new Option("Other", "Other"));
   } catch (error) {
-    brandSelect.innerHTML = '<option value="">Brand list unavailable</option>';
-    showErrors([`${error.message} You can still check the API connection.`]);
+    brandSelect.replaceChildren(new Option("Brand list unavailable", ""));
+    showErrors([`${error.message} Please check the API connection.`]);
   }
 }
 
@@ -56,7 +81,6 @@ function validate(data) {
   const errors = [];
   const yearRaw = document.getElementById("year").value.trim();
   const kmRaw = document.getElementById("km_driven").value.trim();
-
   if (!yearRaw || !Number.isInteger(data.year) || data.year < 1990 || data.year > currentYear) {
     errors.push(`Manufacturing year must be between 1990 and ${currentYear}.`);
   }
@@ -73,9 +97,9 @@ function validate(data) {
 function showErrors(messages) {
   errorBox.replaceChildren();
   messages.forEach((message) => {
-    const p = document.createElement("p");
-    p.textContent = message;
-    errorBox.appendChild(p);
+    const paragraph = document.createElement("p");
+    paragraph.textContent = message;
+    errorBox.appendChild(paragraph);
   });
   errorBox.hidden = false;
 }
@@ -91,7 +115,7 @@ function setLoading(active) {
 async function requestPrediction(data) {
   const response = await fetch(`${API_BASE}/predict`, {
     method: "POST",
-    headers: {"Content-Type": "application/json"},
+    headers: { "Content-Type": "application/json" },
     body: JSON.stringify(data)
   });
   const result = await response.json();
@@ -102,17 +126,19 @@ async function requestPrediction(data) {
   return result;
 }
 
+function formatINR(value) {
+  return new Intl.NumberFormat("en-IN", {
+    style: "currency",
+    currency: "INR",
+    maximumFractionDigits: 0
+  }).format(value);
+}
 function showResult(result) {
   const amount = Number(result.predicted_price);
   if (!Number.isFinite(amount)) throw new Error("The API returned an invalid price.");
-  const priceUsd = amount / INR_PER_USD;
-  priceEl.textContent = new Intl.NumberFormat("en-US", {
-    style: "currency",
-    currency: "USD",
-    maximumFractionDigits: 0
-  }).format(priceUsd);
+  priceEl.textContent = formatINR(amount);
   document.getElementById("price-note").textContent =
-    `Approximate conversion from INR at ₹${INR_PER_USD} per USD. Actual exchange rates may differ.`;
+    "Estimated in Indian Rupees (INR), matching the original training dataset.";
   resultBox.hidden = false;
 }
 
@@ -122,8 +148,10 @@ form.addEventListener("submit", async (event) => {
   resultBox.hidden = true;
   const data = readFormData();
   const errors = validate(data);
-  if (errors.length) return showErrors(errors);
-
+  if (errors.length) {
+    showErrors(errors);
+    return;
+  }
   setLoading(true);
   try {
     const result = await requestPrediction(data);
@@ -136,34 +164,46 @@ form.addEventListener("submit", async (event) => {
   }
 });
 
-function formatUsd(value) {
-  if (value === undefined || value === null || !Number.isFinite(Number(value))) return "—";
-  return new Intl.NumberFormat("en-US", {
-    style: "currency", currency: "USD", maximumFractionDigits: 0
-  }).format(Number(value) / INR_PER_USD);
+function metricNumber(value, digits = 3) {
+  const number = Number(value);
+  return Number.isFinite(number) ? number.toFixed(digits) : "—";
 }
-
+function metricValue(stats, preferredKey, fallbackKey) {
+  return stats[preferredKey] ?? stats[fallbackKey];
+}
 async function loadStatistics() {
   const message = document.getElementById("stats-message");
   try {
     const response = await fetch(`${API_BASE}/statistics`);
-    if (!response.ok) throw new Error("Statistics are not available yet. Retrain the model with the updated model.py file.");
     const stats = await response.json();
-    document.getElementById("test-r2").textContent = Number(stats.test_r2).toFixed(3);
-    document.getElementById("test-mae").textContent = formatUsd(stats.test_mae_usd);
-    document.getElementById("test-rmse").textContent = formatUsd(stats.test_rmse_usd);
-    document.getElementById("rows-count").textContent = Number(stats.training_rows).toLocaleString();
-    document.getElementById("train-r2").textContent = Number(stats.train_r2).toFixed(3);
-    document.getElementById("test-r2-bar-label").textContent = Number(stats.test_r2).toFixed(3);
-    document.getElementById("train-r2-bar").style.width = `${Math.max(0, Math.min(100, stats.train_r2 * 100))}%`;
-    document.getElementById("test-r2-bar").style.width = `${Math.max(0, Math.min(100, stats.test_r2 * 100))}%`;
+    if (!response.ok) throw new Error(stats.message || "Statistics are not available from the API yet.");
+
+    // The saved metrics use the log1p target scale, not INR.
+    const trainR2 = Number(stats.train_r2);
+    const testR2 = Number(stats.test_r2);
+    const testMae = metricValue(stats, "test_mae", "test_mae_log");
+    const testRmse = metricValue(stats, "test_rmse", "test_rmse_log");
+    document.getElementById("test-r2").textContent = metricNumber(testR2);
+    document.getElementById("test-mae").textContent = metricNumber(testMae);
+    document.getElementById("test-rmse").textContent = metricNumber(testRmse);
+    document.getElementById("rows-count").textContent =
+      Number(stats.training_rows).toLocaleString("en-US");
+    document.getElementById("train-r2").textContent = metricNumber(trainR2);
+    document.getElementById("test-r2-bar-label").textContent = metricNumber(testR2);
+    document.getElementById("train-r2-bar").style.width =
+      `${Math.max(0, Math.min(100, trainR2 * 100))}%`;
+    document.getElementById("test-r2-bar").style.width =
+      `${Math.max(0, Math.min(100, testR2 * 100))}%`;
     document.getElementById("metrics-scale").textContent =
-      `MAE and RMSE are converted to approximate USD. R² is unitless. Training rows: ${Number(stats.training_rows).toLocaleString()}, testing rows: ${Number(stats.testing_rows).toLocaleString()}.`;
+      `MAE and RMSE are reported on the log1p(selling_price) scale. Training rows: ${Number(stats.training_rows).toLocaleString("en-US")}; testing rows: ${Number(stats.testing_rows).toLocaleString("en-US")}.`;
   } catch (error) {
-    message.textContent = error.message;
+    message.textContent = `${error.message} The backend statistics route may need to be updated and redeployed.`;
     message.hidden = false;
   }
 }
 
+brandSelect.addEventListener("change", () => setHeroForBrand(brandSelect.value));
+document.getElementById("year").max = String(currentYear);
+setHeroForBrand("");
 loadOptions();
 loadStatistics();
