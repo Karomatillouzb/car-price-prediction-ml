@@ -1,5 +1,5 @@
 const API_BASE =
-    "http://3.25.67.121:8080";
+    "https://3.25.67.121:8080";
 
 const form = document.getElementById("car-form");
 const errorBox = document.getElementById("error-box");
