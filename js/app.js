@@ -1,18 +1,390 @@
-const API_BASE = "https://ca-81f2327bc2ae4c079ab6ad611ebb8c79.ecs.ap-southeast-2.on.aws";
-const form=document.getElementById("car-form"),errorBox=document.getElementById("error-box"),loading=document.getElementById("loading"),resultBox=document.getElementById("result"),priceEl=document.getElementById("price"),brandSelect=document.getElementById("brand"),heroVisual=document.getElementById("hero-visual"),heroCarName=document.getElementById("hero-car-name"),currentYear=new Date().getFullYear();
-const allowed={fuel:["Petrol","Diesel","CNG","LPG","Electric"],seller_type:["Individual","Dealer","Trustmark Dealer"],transmission:["Manual","Automatic"],owner:["First Owner","Second Owner","Third Owner","Fourth & Above Owner","Test Drive Car"]};
-const brandImages={bmw:"photo-1555215695-3004980ad54e",audi:"photo-1606664515524-ed2f786a0bd6",mercedes:"photo-1618843479313-40f8afb4b4d8","mercedes-benz":"photo-1618843479313-40f8afb4b4d8",toyota:"photo-1621007947382-bb3c3994e3fb",honda:"photo-1594070319944-7c0cbebb6f58",volkswagen:"photo-1549317661-bd32c8ce0db2",ford:"photo-1492144534655-ae79c964c9d7",hyundai:"photo-1609521263047-f8f205293f24",kia:"photo-1609521263047-f8f205293f24",tesla:"photo-1560958089-b8a1929cea89",skoda:"photo-1549317661-bd32c8ce0db2",renault:"photo-1492144534655-ae79c964c9d7",nissan:"photo-1519641471654-76ce0107ad1b",mahindra:"photo-1519641471654-76ce0107ad1b",maruti:"photo-1492144534655-ae79c964c9d7"};
-const defaultCarImage=brandImages.bmw;
-function setHeroForBrand(brand){const name=(brand||"").trim(),id=brandImages[name.toLowerCase()]||defaultCarImage,url=`https://images.unsplash.com/${id}?auto=format&fit=crop&w=1800&q=90`;heroVisual.style.backgroundImage=`linear-gradient(90deg,rgba(4,13,24,.10),rgba(4,13,24,.08)),url("${url}")`;heroCarName.textContent=name?`${name.toUpperCase()} SELECTED`:"BMW FEATURED";}
-async function loadOptions(){try{const r=await fetch(`${API_BASE}/options`);if(!r.ok)throw Error("Could not load car brands from the API.");const o=await r.json();brandSelect.replaceChildren(new Option("Select brand",""));(o.brand||[]).forEach(b=>{if(b!=="Other")brandSelect.add(new Option(b,b));});if((o.brand||[]).includes("Other"))brandSelect.add(new Option("Other","Other"));}catch(e){brandSelect.replaceChildren(new Option("Brand list unavailable",""));showErrors([`${e.message} Please check the API connection.`]);}}
-function readFormData(){return{year:Number(document.getElementById("year").value),brand:brandSelect.value,km_driven:Number(document.getElementById("km_driven").value),fuel:document.getElementById("fuel").value,seller_type:document.getElementById("seller_type").value,transmission:document.getElementById("transmission").value,owner:document.getElementById("owner").value};}
-function validate(d){const e=[],yr=document.getElementById("year").value.trim(),km=document.getElementById("km_driven").value.trim();if(!yr||!Number.isInteger(d.year)||d.year<1990||d.year>currentYear)e.push(`Manufacturing year must be between 1990 and ${currentYear}.`);if(!km||!Number.isFinite(d.km_driven)||d.km_driven<0||d.km_driven>1000000)e.push("Kilometers driven must be between 0 and 1,000,000.");if(!d.brand)e.push("Please select a car brand.");Object.entries(allowed).forEach(([k,v])=>{if(!v.includes(d[k]))e.push(`Please select a valid ${k.replace("_"," ")}.`);});return e;}
-function showErrors(messages){errorBox.replaceChildren();messages.forEach(m=>{const p=document.createElement("p");p.textContent=m;errorBox.appendChild(p);});errorBox.hidden=false;}
-function clearErrors(){errorBox.replaceChildren();errorBox.hidden=true;}
-function setLoading(active){loading.hidden=!active;form.querySelector("button[type='submit']").disabled=active;}
-async function requestPrediction(data){const r=await fetch(`${API_BASE}/predict`,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(data)}),out=await r.json();if(!r.ok)throw Error(out.errors?.join(" ")||out.message||`Server error (${r.status}).`);return out;}
-function showResult(out){const n=Number(out.predicted_price);if(!Number.isFinite(n))throw Error("The API returned an invalid price.");priceEl.textContent=new Intl.NumberFormat("en-IN",{style:"currency",currency:"INR",maximumFractionDigits:0}).format(n);document.getElementById("price-note").textContent="Estimated in Indian Rupees (INR), matching the original training dataset.";resultBox.hidden=false;}
-form.addEventListener("submit",async e=>{e.preventDefault();clearErrors();resultBox.hidden=true;const d=readFormData(),errors=validate(d);if(errors.length){showErrors(errors);return;}setLoading(true);try{const out=await requestPrediction(d);if(out.status!=="success")throw Error(out.message||"Prediction failed.");showResult(out);}catch(err){showErrors([err.message||"Could not connect to the prediction API."]);}finally{setLoading(false);}});
-function metricNumber(v,d=3){const n=Number(v);return Number.isFinite(n)?n.toFixed(d):"—";}
-async function loadStatistics(){const msg=document.getElementById("stats-message");try{const r=await fetch(`${API_BASE}/statistics`),s=await r.json();if(!r.ok)throw Error(s.message||"Statistics are not available from the API yet.");const tr=Number(s.train_r2),te=Number(s.test_r2),mae=s.test_mae??s.test_mae_log,rmse=s.test_rmse??s.test_rmse_log;document.getElementById("test-r2").textContent=metricNumber(te);document.getElementById("test-mae").textContent=metricNumber(mae);document.getElementById("test-rmse").textContent=metricNumber(rmse);document.getElementById("rows-count").textContent=Number(s.training_rows).toLocaleString("en-US");document.getElementById("train-r2").textContent=metricNumber(tr);document.getElementById("test-r2-bar-label").textContent=metricNumber(te);document.getElementById("train-r2-bar").style.width=`${Math.max(0,Math.min(100,tr*100))}%`;document.getElementById("test-r2-bar").style.width=`${Math.max(0,Math.min(100,te*100))}%`;document.getElementById("metrics-scale").textContent=`MAE and RMSE are reported on the log1p(selling_price) scale. Training rows: ${Number(s.training_rows).toLocaleString("en-US")}; testing rows: ${Number(s.testing_rows).toLocaleString("en-US")}.`;}catch(e){msg.textContent=`${e.message} The backend statistics route may need to be updated and redeployed.`;msg.hidden=false;}}
-brandSelect.addEventListener("change",()=>setHeroForBrand(brandSelect.value));document.getElementById("year").max=String(currentYear);setHeroForBrand("");loadOptions();loadStatistics();
+const API_BASE =
+    "http://3.25.67.121:8080";
+
+const form = document.getElementById("car-form");
+const errorBox = document.getElementById("error-box");
+const loading = document.getElementById("loading");
+const resultBox = document.getElementById("result");
+const priceEl = document.getElementById("price");
+const brandSelect = document.getElementById("brand");
+const heroVisual = document.getElementById("hero-visual");
+const heroCarName = document.getElementById("hero-car-name");
+const currentYear = new Date().getFullYear();
+
+// Keep the existing display conversion used by the original frontend.
+const INR_TO_USD = 92.93;
+
+const allowed = {
+    fuel: ["Petrol", "Diesel", "CNG", "LPG", "Electric"],
+    seller_type: ["Individual", "Dealer", "Trustmark Dealer"],
+    transmission: ["Manual", "Automatic"],
+    owner: [
+        "First Owner",
+        "Second Owner",
+        "Third Owner",
+        "Fourth & Above Owner",
+        "Test Drive Car"
+    ]
+};
+
+// The featured BMW artwork remains cinematic while the selected brand is
+// reflected in the hero status label for a connected experience.
+function setHeroForBrand(brand) {
+    const name = (brand || "").trim();
+    heroCarName.textContent = name
+        ? `${name.toUpperCase()} / SELECTED FOR VALUATION`
+        : "BMW M PERFORMANCE / FEATURED";
+    heroVisual.dataset.selectedBrand = name || "BMW";
+}
+
+// Load the available brands from the existing prediction API.
+async function loadOptions() {
+    try {
+        const response = await fetch(`${API_BASE}/options`);
+        if (!response.ok) {
+            throw new Error("Could not load car brands from the API.");
+        }
+
+        const options = await response.json();
+        brandSelect.replaceChildren(new Option("Select brand", ""));
+
+        (options.brand || []).forEach((brand) => {
+            if (brand !== "Other") {
+                brandSelect.add(new Option(brand, brand));
+            }
+        });
+
+        if ((options.brand || []).includes("Other")) {
+            brandSelect.add(new Option("Other", "Other"));
+        }
+    } catch (error) {
+        brandSelect.replaceChildren(new Option("Brand list unavailable", ""));
+        showErrors([
+            `${error.message} Please check the API connection.`
+        ]);
+    }
+}
+
+function readFormData() {
+    return {
+        year: Number(document.getElementById("year").value),
+        brand: brandSelect.value,
+        km_driven: Number(document.getElementById("km_driven").value),
+        fuel: document.getElementById("fuel").value,
+        seller_type: document.getElementById("seller_type").value,
+        transmission: document.getElementById("transmission").value,
+        owner: document.getElementById("owner").value
+    };
+}
+
+function validate(data) {
+    const errors = [];
+    const yearRaw = document.getElementById("year").value.trim();
+    const kmRaw = document.getElementById("km_driven").value.trim();
+
+    if (
+        !yearRaw ||
+        !Number.isInteger(data.year) ||
+        data.year < 1990 ||
+        data.year > currentYear
+    ) {
+        errors.push(`Manufacturing year must be between 1990 and ${currentYear}.`);
+    }
+
+    if (
+        !kmRaw ||
+        !Number.isFinite(data.km_driven) ||
+        data.km_driven < 0 ||
+        data.km_driven > 1000000
+    ) {
+        errors.push("Kilometers driven must be between 0 and 1,000,000.");
+    }
+
+    if (!data.brand) {
+        errors.push("Please select a car brand.");
+    }
+
+    Object.entries(allowed).forEach(([key, values]) => {
+        if (!values.includes(data[key])) {
+            errors.push(`Please select a valid ${key.replace("_", " ")}.`);
+        }
+    });
+
+    return errors;
+}
+
+function showErrors(messages) {
+    errorBox.replaceChildren();
+    messages.forEach((message) => {
+        const paragraph = document.createElement("p");
+        paragraph.textContent = message;
+        errorBox.appendChild(paragraph);
+    });
+    errorBox.hidden = false;
+}
+
+function clearErrors() {
+    errorBox.replaceChildren();
+    errorBox.hidden = true;
+}
+
+function setLoading(active) {
+    loading.hidden = !active;
+    const submitButton = form.querySelector("button[type='submit']");
+    submitButton.disabled = active;
+    submitButton.querySelector("span:first-child").textContent = active
+        ? "Calculating estimate..."
+        : "Calculate estimated price";
+}
+
+async function requestPrediction(data) {
+    const response = await fetch(`${API_BASE}/predict`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(data)
+    });
+
+    const output = await response.json();
+    if (!response.ok) {
+        throw new Error(
+            output.errors?.join(" ") ||
+            output.message ||
+            `Server error (${response.status}).`
+        );
+    }
+    return output;
+}
+
+function showResult(output) {
+    const priceInINR = Number(output.predicted_price);
+    if (!Number.isFinite(priceInINR)) {
+        throw new Error("The API returned an invalid price.");
+    }
+
+    // API returns INR; preserve the original UI's USD display conversion.
+    const priceInUSD = priceInINR / INR_TO_USD;
+    priceEl.textContent = new Intl.NumberFormat("en-US", {
+        style: "currency",
+        currency: "USD",
+        maximumFractionDigits: 0
+    }).format(priceInUSD);
+
+    document.getElementById("price-note").textContent =
+        "Estimated price in US Dollars (USD), converted from the API result in INR.";
+    resultBox.hidden = false;
+}
+
+form.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    clearErrors();
+    resultBox.hidden = true;
+
+    const data = readFormData();
+    const errors = validate(data);
+    if (errors.length) {
+        showErrors(errors);
+        return;
+    }
+
+    setLoading(true);
+    try {
+        const output = await requestPrediction(data);
+        if (output.status !== "success") {
+            throw new Error(output.message || "Prediction failed.");
+        }
+        showResult(output);
+    } catch (error) {
+        showErrors([
+            error.message || "Could not connect to the prediction API."
+        ]);
+    } finally {
+        setLoading(false);
+    }
+});
+
+function metricNumber(value, digits = 3) {
+    const number = Number(value);
+    return Number.isFinite(number) ? number.toFixed(digits) : "—";
+}
+
+async function loadStatistics() {
+    const message = document.getElementById("stats-message");
+
+    try {
+        const response = await fetch(`${API_BASE}/statistics`);
+        const stats = await response.json();
+        if (!response.ok) {
+            throw new Error(
+                stats.message || "Statistics are not available from the API yet."
+            );
+        }
+
+        const trainR2 = Number(stats.train_r2);
+        const testR2 = Number(stats.test_r2);
+        const mae = stats.test_mae ?? stats.test_mae_log;
+        const rmse = stats.test_rmse ?? stats.test_rmse_log;
+        const trainingRows = Number(stats.training_rows);
+        const testingRows = Number(stats.testing_rows);
+
+        document.getElementById("test-r2").textContent = metricNumber(testR2);
+        const gaugePath = document.getElementById("test-r2-gauge-path");
+        if (gaugePath && Number.isFinite(testR2)) {
+            const gaugeScore = Math.max(0, Math.min(1, testR2));
+            gaugePath.style.strokeDashoffset = String(308 * (1 - gaugeScore));
+        }
+        document.getElementById("test-mae").textContent = metricNumber(mae);
+        document.getElementById("test-rmse").textContent = metricNumber(rmse);
+        document.getElementById("rows-count").textContent =
+            Number.isFinite(trainingRows)
+                ? trainingRows.toLocaleString("en-US")
+                : "—";
+        document.getElementById("train-r2").textContent = metricNumber(trainR2);
+        document.getElementById("test-r2-bar-label").textContent = metricNumber(testR2);
+
+        document.getElementById("train-r2-bar").style.width =
+            `${Math.max(0, Math.min(100, trainR2 * 100))}%`;
+        document.getElementById("test-r2-bar").style.width =
+            `${Math.max(0, Math.min(100, testR2 * 100))}%`;
+
+        document.getElementById("metrics-scale").textContent =
+            `MAE and RMSE are reported on the log1p(selling_price) scale. Training rows: ${Number.isFinite(trainingRows) ? trainingRows.toLocaleString("en-US") : "—"}; testing rows: ${Number.isFinite(testingRows) ? testingRows.toLocaleString("en-US") : "—"}.`;
+    } catch (error) {
+        message.textContent =
+            "Live model metrics are temporarily unavailable from the deployed API. No placeholder scores are being shown.";
+        message.hidden = false;
+    }
+}
+
+function setupRevealAnimations() {
+    const revealItems = document.querySelectorAll(".reveal");
+    if (!("IntersectionObserver" in window)) {
+        revealItems.forEach((item) => item.classList.add("is-visible"));
+        return;
+    }
+
+    const observer = new IntersectionObserver((entries, activeObserver) => {
+        entries.forEach((entry) => {
+            if (entry.isIntersecting) {
+                entry.target.classList.add("is-visible");
+                activeObserver.unobserve(entry.target);
+            }
+        });
+    }, { threshold: 0.12, rootMargin: "0px 0px -35px 0px" });
+
+    revealItems.forEach((item) => observer.observe(item));
+}
+
+brandSelect.addEventListener("change", () => {
+    setHeroForBrand(brandSelect.value);
+});
+
+document.getElementById("year").max = String(currentYear);
+setHeroForBrand("");
+setupRevealAnimations();
+loadOptions();
+loadStatistics();
+
+
+// Cinematic startup + scroll-linked hanging spider.
+// Decorative motion only: prediction form and API requests remain untouched.
+function setupSpiderScrollEffects() {
+    const progressBar = document.getElementById("scroll-progress-bar");
+    const root = document.documentElement;
+    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    let scheduled = false;
+
+    const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
+
+    const update = () => {
+        scheduled = false;
+        const maxScroll = Math.max(1, root.scrollHeight - window.innerHeight);
+        const pageProgress = clamp(window.scrollY / maxScroll, 0, 1);
+        if (progressBar) progressBar.style.transform = `scaleX(${pageProgress})`;
+
+        // The logo spider stays attached to its web; the thread lengthens with scrolling.
+        const maxSpiderDrop = Math.min(450, window.innerHeight * 0.62);
+        const spiderDrop = reduceMotion ? 0 : pageProgress * maxSpiderDrop;
+        root.style.setProperty("--spider-drop", `${Math.round(spiderDrop)}px`);
+
+    };
+
+    const requestUpdate = () => {
+        if (!scheduled) {
+            scheduled = true;
+            window.requestAnimationFrame(update);
+        }
+    };
+
+    window.addEventListener("scroll", requestUpdate, { passive: true });
+    window.addEventListener("resize", requestUpdate, { passive: true });
+    update();
+}
+
+// Keep the header navigation synchronized with the section currently in view.
+// This is scroll-position based (rather than a one-time active class), so it also
+// works after direct hash navigation, smooth scrolling, resizing, and page restore.
+function setupActiveNavigation() {
+    const header = document.querySelector(".topbar");
+    const sections = Array.from(document.querySelectorAll("main > section[id]"));
+    const links = Array.from(document.querySelectorAll(".main-nav .nav-link[data-nav-target]"));
+
+    if (!sections.length || !links.length) return;
+
+    let framePending = false;
+
+    const update = () => {
+        framePending = false;
+        const headerBottom = header ? header.getBoundingClientRect().bottom : 0;
+        const activationLine = headerBottom + Math.min(160, window.innerHeight * 0.24);
+        let currentSection = sections[0];
+
+        // The last section remains selected while the footer is in view.
+        for (const section of sections) {
+            if (section.getBoundingClientRect().top <= activationLine) {
+                currentSection = section;
+            } else {
+                break;
+            }
+        }
+
+        links.forEach((link) => {
+            const isActive = link.dataset.navTarget === currentSection.id;
+            link.classList.toggle("active", isActive);
+            if (isActive) {
+                link.setAttribute("aria-current", "location");
+            } else {
+                link.removeAttribute("aria-current");
+            }
+        });
+    };
+
+    const scheduleUpdate = () => {
+        if (framePending) return;
+        framePending = true;
+        window.requestAnimationFrame(update);
+    };
+
+    window.addEventListener("scroll", scheduleUpdate, { passive: true });
+    window.addEventListener("resize", scheduleUpdate, { passive: true });
+    window.addEventListener("hashchange", scheduleUpdate);
+    window.addEventListener("pageshow", scheduleUpdate);
+    links.forEach((link) => link.addEventListener("click", scheduleUpdate));
+    update();
+}
+
+function startCinematicIntro() {
+    const loader = document.getElementById('intro-loader');
+    const finish = () => {
+        document.body.classList.add('page-ready');
+        if (loader) {
+            loader.classList.add('is-gone');
+            window.setTimeout(() => loader.remove(), 750);
+        }
+    };
+    // Keep the splash brief and avoid delaying the app if assets load slowly.
+    window.setTimeout(finish, 1050);
+}
+
+setupSpiderScrollEffects();
+setupActiveNavigation();
+startCinematicIntro();

@@ -3,81 +3,336 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#101923">
-  <meta name="description" content="Estimate the market value of a used car with machine learning.">
-  <title>Used Car Price Estimator | AutoValue</title>
+  <meta name="theme-color" content="#08090c">
+  <meta name="description" content="SPIDERDRIVE AI — intelligent used-car price predictions, powered by machine learning.">
+  <title>SPIDERDRIVE AI — Know Your Car's Worth</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
+  <div class="intro-loader" id="intro-loader" aria-hidden="true">
+    <div class="intro-loader-inner">
+      <div class="intro-mark" aria-hidden="true">
+        <svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M32 8v12M32 20c-7 0-10 8-10 17 0 11 4 18 10 18s10-7 10-18c0-9-3-17-10-17Z" fill="currentColor"/>
+          <path d="m23 26-12-8-7 2 6 9 12 4M22 37l-13 3-5 9 12-1 10-7M26 48l-5 10 3 4 8-10M41 26l12-8 7 2-6 9-12 4M42 37l13 3 5 9-12-1-10-7M38 48l5 10-3 4-8-10" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </div>
+      <p class="intro-wordmark">SPIDER<span>DRIVE</span> <em>AI</em></p>
+      <div class="intro-track"><span></span></div>
+      <small>VEHICLE INTELLIGENCE INITIALIZING</small>
+    </div>
+  </div>
+  <div class="scroll-progress" aria-hidden="true"><span id="scroll-progress-bar"></span></div>
+  <div class="ambient ambient-one" aria-hidden="true"></div>
+  <div class="ambient ambient-two" aria-hidden="true"></div>
+
   <header class="topbar">
-    <a class="brand-mark" href="#introduction" aria-label="AutoValue home">
-      <span class="brand-icon" aria-hidden="true"><svg viewBox="0 0 48 48"><path d="M7 27.5 10.5 18a5 5 0 0 1 4.7-3.3h17.6a5 5 0 0 1 4.7 3.3L41 27.5v9H7z"/><path d="M10 27h28M14 14.7l2.5 12M34 14.7 31.5 27M12 36.5v3M36 36.5v3"/><circle cx="14" cy="32.5" r="2.2"/><circle cx="34" cy="32.5" r="2.2"/></svg></span>
-      <span>AUTO<span class="accent">VALUE</span></span>
+    <a class="brand-mark" href="#introduction" aria-label="SPIDERDRIVE AI home">
+      <span class="brand-spider" aria-hidden="true"><span class="brand-spider-thread"></span><img src="assets/scroll-spider.png" alt=""></span>
+      <span class="brand-icon" aria-hidden="true">
+        <svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M32 24.5c-4.7 0-7.2 5.2-7.2 11.6 0 7.6 3.2 12.9 7.2 12.9s7.2-5.3 7.2-12.9c0-6.4-2.5-11.6-7.2-11.6Z" fill="currentColor"/>
+          <path d="m25.8 29.4-9.4-8.2-8.1 1.1 5.1 7.4 10 5.2M25.2 37.4l-10.7 2.2-5.1 7.3 9-.1 8.6-5.8M26.3 44.2l-6.2 8.9 1.4 6.1 6.3-5.2 3.7-6.3M38.2 29.4l9.4-8.2 8.1 1.1-5.1 7.4-10 5.2M38.8 37.4l10.7 2.2 5.1 7.3-9-.1-8.6-5.8M37.7 44.2l6.2 8.9-1.4 6.1-6.3-5.2-3.7-6.3" stroke="currentColor" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M32 24.5V16M28 18.8l4-4 4 4" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </span>
+      <span class="brand-wordmark"><span>SPIDER<span class="brand-accent">DRIVE</span></span><small>AI VALUATION LAB</small></span>
     </a>
-    <nav aria-label="Main navigation"><a href="#introduction">Introduction</a><a href="#predict">Predict</a><a href="#statistics">Statistics</a></nav>
+
+    <nav class="main-nav" aria-label="Main navigation">
+      <a href="#introduction" class="nav-link" data-nav-target="introduction">Overview</a>
+      <a href="#predict" class="nav-link" data-nav-target="predict">Price estimator</a>
+      <a href="#statistics" class="nav-link" data-nav-target="statistics">Model intelligence</a>
+    </nav>
+
+    <a class="nav-cta" href="#predict">Launch estimator <span aria-hidden="true">↗</span></a>
   </header>
+
   <main>
     <section class="hero section" id="introduction">
-      <div class="hero-copy">
-        <p class="eyebrow">MACHINE LEARNING · USED CAR MARKET</p>
-        <h1>Find the value<br>behind <span>every drive.</span></h1>
-        <p class="hero-description">Estimate a used car's selling price using its brand, manufacturing year, mileage and key vehicle details.</p>
-        <a class="primary-link" href="#predict">Estimate your car <span aria-hidden="true">→</span></a>
-        <div class="hero-points"><div><strong>01</strong><span>Choose your car</span></div><div><strong>02</strong><span>Enter its details</span></div><div><strong>03</strong><span>Get an estimate</span></div></div>
-      </div>
-      <div class="hero-visual" id="hero-visual" aria-label="Selected car visual">
+      <div class="hero-visual" id="hero-visual" role="img" aria-label="Abstract black and crimson vehicle-intelligence background with animated technical lines">
         <div class="visual-shade"></div>
-        <div class="hero-car-label"><span class="live-dot"></span><span id="hero-car-name">YOUR NEXT CAR</span></div>
-        <div class="hero-caption">A SMARTER WAY TO VALUE USED CARS</div>
+        <div class="hero-gridline" aria-hidden="true"></div>
+        <div class="hero-hud" aria-hidden="true">
+          <div class="hud-topline"><span><i></i> SPIDERDRIVE / LIVE SYSTEM</span><b>SD-AI.01</b></div>
+          <div class="hud-orbit hud-orbit-outer"></div>
+          <div class="hud-orbit hud-orbit-inner"></div>
+          <div class="hud-crosshair"></div>
+          <svg class="hud-car-schematic" viewBox="0 0 720 340" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <linearGradient id="hud-car-stroke" x1="120" y1="120" x2="600" y2="280" gradientUnits="userSpaceOnUse">
+                <stop stop-color="#ff8792"/>
+                <stop offset=".48" stop-color="#ff304e"/>
+                <stop offset="1" stop-color="#8e1029"/>
+              </linearGradient>
+              <linearGradient id="hud-car-fill" x1="360" y1="130" x2="360" y2="270" gradientUnits="userSpaceOnUse">
+                <stop stop-color="#ff3654" stop-opacity=".16"/>
+                <stop offset="1" stop-color="#ff3654" stop-opacity="0"/>
+              </linearGradient>
+              <filter id="hud-glow" x="50" y="70" width="630" height="250" filterUnits="userSpaceOnUse">
+                <feGaussianBlur stdDeviation="5" result="blur"/>
+                <feComposite in="SourceGraphic" in2="blur" operator="over"/>
+              </filter>
+            </defs>
+            <path d="M95 244L119 218Q133 204 168 196L249 176L302 125Q324 105 360 104L472 115Q505 119 531 151L572 191L615 207Q635 214 642 236L638 255L582 263C578 229 554 207 523 207C490 207 466 231 463 264L260 264C257 231 233 208 201 208C169 208 145 231 142 264L108 260L95 244Z" fill="url(#hud-car-fill)" stroke="url(#hud-car-stroke)" stroke-width="2.4" filter="url(#hud-glow)"/>
+            <path d="M251 176L307 130Q324 116 359 116L468 126Q492 129 516 153L546 190L219 190L251 176Z" stroke="#ff6479" stroke-opacity=".72" stroke-width="1.5"/>
+            <path d="M360 117L355 190M469 127L493 190M217 190L546 190M126 220L204 215L270 220M548 215L613 220" stroke="#ff526b" stroke-opacity=".55" stroke-width="1.2"/>
+            <path d="M108 245L142 248M582 247L632 241" stroke="#ffb2bb" stroke-width="2" stroke-linecap="round"/>
+            <circle cx="201" cy="259" r="39" fill="#090a0e" stroke="#ff405b" stroke-width="2"/>
+            <circle cx="201" cy="259" r="27" stroke="#ff8997" stroke-opacity=".65" stroke-width="1.5" stroke-dasharray="3 6"/>
+            <circle cx="523" cy="259" r="39" fill="#090a0e" stroke="#ff405b" stroke-width="2"/>
+            <circle cx="523" cy="259" r="27" stroke="#ff8997" stroke-opacity=".65" stroke-width="1.5" stroke-dasharray="3 6"/>
+            <path d="M201 232V286M174 259H228M523 232V286M496 259H550" stroke="#ff526b" stroke-opacity=".5"/>
+            <path d="M102 292H620" stroke="#ff405b" stroke-opacity=".38" stroke-dasharray="2 8"/>
+          </svg>
+          <div class="hud-bottomline"><span>VEHICLE PROFILE / SCANNING</span><span>LATENCY <b>LOW</b></span><span class="hud-coordinates">40°22' / 49°50'</span></div>
+        </div>
+        <div class="hero-car-label"><span class="live-dot"></span><span id="hero-car-name">VEHICLE INTELLIGENCE / ONLINE</span></div>
+        <div class="hero-caption">ENGINEERED FOR A BETTER ESTIMATE</div>
+        <div class="hero-index"><span>01</span> / VEHICLE INTELLIGENCE</div>
       </div>
+
+      <div class="hero-copy reveal hero-intro">
+        <p class="eyebrow"><span class="eyebrow-line"></span> AI-POWERED VEHICLE VALUATION</p>
+        <h1>Know the worth.<br><span>Own the drive.</span></h1>
+        <p class="hero-description">A sharper way to read the used-car market. Enter your vehicle details and let machine learning reveal an estimated value in seconds.</p>
+        <div class="hero-actions">
+          <a class="primary-link" href="#predict">Estimate your car <span aria-hidden="true">↗</span></a>
+          <a class="text-link" href="#statistics"><span class="play-icon" aria-hidden="true">⌁</span> Explore the intelligence</a>
+        </div>
+        <div class="hero-points" aria-label="How it works">
+          <div class="hero-point"><strong>01</strong><span>Choose<br>your car</span></div>
+          <div class="point-divider" aria-hidden="true"></div>
+          <div class="hero-point"><strong>02</strong><span>Add vehicle<br>details</span></div>
+          <div class="point-divider" aria-hidden="true"></div>
+          <div class="hero-point"><strong>03</strong><span>Reveal your<br>estimate</span></div>
+        </div>
+      </div>
+
+      <div class="hero-side-note" aria-hidden="true"><span class="side-note-dot"></span> BUILT FOR EVERY MILE</div>
+      <div class="hero-bottom-fade" aria-hidden="true"></div>
     </section>
-    <section class="section content-section" id="predict">
-      <div class="section-heading"><p class="eyebrow">PRICE CALCULATOR</p><h2>Estimate your car's value</h2><p>Enter the vehicle information. The model will calculate an estimated selling price.</p></div>
+
+    <section class="section content-section estimator-section" id="predict">
+
+      <div class="section-heading reveal">
+        <p class="eyebrow"><span class="eyebrow-line"></span> THE VALUATION ENGINE</p>
+        <h2>Put your car<br><span>in the spotlight.</span></h2>
+        <p>Share a few details. Our trained model will calculate an estimated selling price based on the vehicle profile.</p>
+      </div>
+
       <div class="predict-layout">
-        <form id="car-form" class="surface-card form-card" novalidate>
-          <div class="card-heading"><div><span class="step-tag">CAR DETAILS</span><h3>Vehicle information</h3></div><span class="card-symbol">01</span></div>
-          <div class="form-grid">
-            <div class="field"><label for="brand">Car Brand</label><select id="brand" name="brand" required><option value="">Loading brands...</option></select></div>
-            <div class="field"><label for="year">Manufacturing Year</label><input type="number" id="year" name="year" min="1990" placeholder="e.g. 2018" required></div>
-            <div class="field"><label for="km_driven">Kilometers Driven</label><input type="number" id="km_driven" name="km_driven" min="0" max="1000000" placeholder="e.g. 45000" required></div>
-            <div class="field"><label for="fuel">Fuel Type</label><select id="fuel" name="fuel" required><option value="">Select fuel</option><option>Petrol</option><option>Diesel</option><option>CNG</option><option>LPG</option><option>Electric</option></select></div>
-            <div class="field"><label for="seller_type">Seller Type</label><select id="seller_type" name="seller_type" required><option value="">Select seller</option><option>Individual</option><option>Dealer</option><option>Trustmark Dealer</option></select></div>
-            <div class="field"><label for="transmission">Transmission</label><select id="transmission" name="transmission" required><option value="">Select transmission</option><option>Manual</option><option>Automatic</option></select></div>
-            <div class="field field-full"><label for="owner">Previous Owners</label><select id="owner" name="owner" required><option value="">Select previous owners</option><option>First Owner</option><option>Second Owner</option><option>Third Owner</option><option>Fourth &amp; Above Owner</option><option>Test Drive Car</option></select></div>
+        <form id="car-form" class="surface-card form-card reveal" novalidate>
+          <div class="card-heading">
+            <div>
+              <span class="step-tag"><span class="status-pulse"></span> VEHICLE DATA / 01</span>
+              <h3>Tell us about your car</h3>
+              <p class="card-subtitle">All fields are required for an accurate estimate.</p>
+            </div>
+            <span class="card-symbol" aria-hidden="true">01<span>/07</span></span>
           </div>
-          <div id="error-box" class="message error-box" role="alert" hidden></div>
-          <p id="loading" class="loading" hidden>Calculating your estimate...</p>
-          <button type="submit" class="submit-btn">Calculate estimated price <span aria-hidden="true">→</span></button>
-          <div id="result" class="result-card" hidden aria-live="polite"><p class="result-label">ESTIMATED SELLING PRICE</p><p class="result-price" id="price">—</p><p class="result-note" id="price-note">Based on the vehicle details you provided.</p></div>
+
+          <div class="form-grid">
+            <div class="field">
+              <label for="brand">Car brand <span>*</span></label>
+              <select id="brand" name="brand" required>
+                <option value="">Loading brands...</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="year">Manufacturing year <span>*</span></label>
+              <input type="number" id="year" name="year" min="1990" placeholder="e.g. 2018" inputmode="numeric" required>
+            </div>
+            <div class="field">
+              <label for="km_driven">Kilometers driven <span>*</span></label>
+              <div class="input-with-unit"><input type="number" id="km_driven" name="km_driven" min="0" max="1000000" placeholder="e.g. 45,000" inputmode="numeric" required><span>KM</span></div>
+            </div>
+            <div class="field">
+              <label for="fuel">Fuel type <span>*</span></label>
+              <select id="fuel" name="fuel" required>
+                <option value="">Select fuel</option>
+                <option>Petrol</option><option>Diesel</option><option>CNG</option><option>LPG</option><option>Electric</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="seller_type">Seller type <span>*</span></label>
+              <select id="seller_type" name="seller_type" required>
+                <option value="">Select seller</option>
+                <option>Individual</option><option>Dealer</option><option>Trustmark Dealer</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="transmission">Transmission <span>*</span></label>
+              <select id="transmission" name="transmission" required>
+                <option value="">Select transmission</option>
+                <option>Manual</option><option>Automatic</option>
+              </select>
+            </div>
+            <div class="field field-full">
+              <label for="owner">Previous owners <span>*</span></label>
+              <select id="owner" name="owner" required>
+                <option value="">Select previous owners</option>
+                <option>First Owner</option><option>Second Owner</option><option>Third Owner</option><option>Fourth &amp; Above Owner</option><option>Test Drive Car</option>
+              </select>
+            </div>
+          </div>
+
+          <div id="error-box" class="message error-box" role="alert" aria-live="assertive" hidden></div>
+          <p id="loading" class="loading" role="status" aria-live="polite" hidden><span class="loading-ring" aria-hidden="true"></span> Reading vehicle signals and calculating your estimate...</p>
+          <button type="submit" class="submit-btn"><span>Calculate estimated price</span><span class="submit-arrow" aria-hidden="true">↗</span></button>
+          <p class="form-footnote"><span class="lock-icon" aria-hidden="true">⌑</span> Your vehicle details are used only to generate this estimate.</p>
+
+          <div id="result" class="result-card" hidden aria-live="polite">
+            <div class="result-topline"><span class="result-label">ESTIMATED SELLING PRICE</span><span class="result-badge"><span class="status-pulse"></span> COMPLETE</span></div>
+            <p class="result-price" id="price">—</p>
+            <p class="result-note" id="price-note">Based on the vehicle details you provided.</p>
+          </div>
         </form>
-        <aside class="surface-card info-card">
-          <div class="info-icon" aria-hidden="true">⌁</div><p class="eyebrow">HOW IT WORKS</p><h3>Every car has<br>its own value.</h3>
-          <p>AutoValue uses a trained machine-learning pipeline to process the details you enter and estimate a likely selling price.</p>
-          <ul><li>Multiple car brands</li><li>Brand-aware prediction</li><li>Instant API response</li></ul>
-          <div class="info-footer"><span class="info-dot"></span> Powered by a Linear Regression model</div>
+
+        <aside class="surface-card info-card reveal">
+          <div class="info-topline"><span class="step-tag">INSIDE THE ENGINE</span><span class="info-orbit" aria-hidden="true"><span></span></span></div>
+          <div class="info-spider" aria-hidden="true">
+            <svg viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <circle cx="60" cy="60" r="54" stroke="currentColor" stroke-opacity=".2" stroke-dasharray="2 6"/>
+              <circle cx="60" cy="60" r="40" stroke="currentColor" stroke-opacity=".2"/>
+              <path d="M60 45c-7 0-11 7-11 16 0 11 5 19 11 19s11-8 11-19c0-9-4-16-11-16Z" fill="currentColor"/>
+              <path d="m50 51-17-12-15 2 10 14 18 8M49 65l-19 4-10 13 16 1 16-10M50 76 39 92l3 12 12-13 6-9M70 51l17-12 15 2-10 14-18 8M71 65l19 4 10 13-16 1-16-10M70 76l11 16-3 12-12-13-6-9" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+              <path d="M60 45V28m-7 8 7-8 7 8" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </div>
+          <p class="eyebrow">INTELLIGENCE AT WORK</p>
+          <h3>More than a number.<br><span>A smarter perspective.</span></h3>
+          <p class="info-description">SPIDERDRIVE AI uses a trained machine-learning pipeline to interpret the details of your vehicle and estimate its likely selling price.</p>
+          <div class="info-features">
+            <div><span class="feature-check">✓</span><span>Brand-aware predictions</span><small>01</small></div>
+            <div><span class="feature-check">✓</span><span>Vehicle condition signals</span><small>02</small></div>
+            <div><span class="feature-check">✓</span><span>Instant API response</span><small>03</small></div>
+          </div>
+          <div class="info-footer"><span class="info-dot"></span> POWERED BY A LINEAR REGRESSION MODEL</div>
         </aside>
       </div>
     </section>
+
     <section class="section content-section statistics-section" id="statistics">
-      <div class="section-heading"><p class="eyebrow">MODEL PERFORMANCE</p><h2>Model statistics</h2><p>Evaluation results loaded from the model's training metrics.</p></div>
-      <div id="stats-message" class="message stats-message" hidden></div>
-      <div class="stats-grid">
-        <article class="surface-card stat-card"><span>Test R²</span><strong id="test-r2">—</strong><small>Model fit on test data</small></article>
-        <article class="surface-card stat-card"><span>Test MAE</span><strong id="test-mae">—</strong><small>Log-scale error</small></article>
-        <article class="surface-card stat-card"><span>Test RMSE</span><strong id="test-rmse">—</strong><small>Log-scale error</small></article>
-        <article class="surface-card stat-card"><span>Training rows</span><strong id="rows-count">—</strong><small>Rows used for training</small></article>
+      <div class="stats-heading-row">
+        <div class="section-heading reveal">
+          <p class="eyebrow"><span class="eyebrow-line"></span> UNDER THE HOOD / 03</p>
+          <h2>Model <span>statistics.</span></h2>
+          <p>A clear view of how the valuation model performs on its training and test data.</p>
+        </div>
+        <div class="stats-live-tag"><span class="live-dot"></span> LIVE MODEL INTELLIGENCE</div>
       </div>
-      <div class="surface-card chart-card">
-        <div><p class="eyebrow">MODEL COMPARISON</p><h3>Training vs testing R²</h3><p class="chart-note">R² shows how much variation in the target is explained by the model. Higher is better.</p></div>
-        <div class="r2-chart"><div class="bar-row"><span>Training</span><div class="bar-track"><div id="train-r2-bar" class="bar-fill"></div></div><b id="train-r2">—</b></div><div class="bar-row"><span>Testing</span><div class="bar-track"><div id="test-r2-bar" class="bar-fill"></div></div><b id="test-r2-bar-label">—</b></div></div>
-        <p id="metrics-scale" class="metrics-scale">MAE and RMSE are shown on the log1p target scale.</p>
+
+      <div id="stats-message" class="stats-message" role="status" hidden></div>
+
+      <div class="stats-overview-panel surface-card reveal">
+        <div class="stats-gauge-side">
+          <div class="stats-panel-kicker"><span>MODEL PERFORMANCE</span><span>01 / 03</span></div>
+          <div class="stats-gauge-wrap">
+            <svg class="stats-gauge" viewBox="0 0 240 142" role="img" aria-label="Test R squared score gauge">
+              <defs>
+                <linearGradient id="stats-gauge-gradient" x1="20" y1="120" x2="220" y2="120" gradientUnits="userSpaceOnUse">
+                  <stop stop-color="#9f1028"/>
+                  <stop offset=".58" stop-color="#f3263f"/>
+                  <stop offset="1" stop-color="#ff8a98"/>
+                </linearGradient>
+                <filter id="stats-gauge-glow" x="0" y="0" width="240" height="142" filterUnits="userSpaceOnUse">
+                  <feGaussianBlur stdDeviation="4"/>
+                </filter>
+              </defs>
+              <path class="gauge-track" d="M22 119 A98 98 0 0 1 218 119" fill="none" stroke-width="12" stroke-linecap="round"/>
+              <path class="gauge-glow" d="M22 119 A98 98 0 0 1 218 119" fill="none" stroke="url(#stats-gauge-gradient)" stroke-width="12" stroke-linecap="round" filter="url(#stats-gauge-glow)"/>
+              <path id="test-r2-gauge-path" class="gauge-value-path" d="M22 119 A98 98 0 0 1 218 119" fill="none" stroke="url(#stats-gauge-gradient)" stroke-width="7" stroke-linecap="round" stroke-dasharray="308" stroke-dashoffset="308"/>
+              <circle cx="22" cy="119" r="3" fill="#777780"/>
+              <circle cx="120" cy="21" r="3" fill="#777780"/>
+              <circle cx="218" cy="119" r="3" fill="#777780"/>
+            </svg>
+            <div class="stats-gauge-value"><strong id="test-r2">—</strong><span>TEST R² SCORE</span></div>
+          </div>
+          <div class="stats-gauge-scale"><span>0.0</span><span>0.5</span><span>1.0</span></div>
+          <p class="stats-gauge-caption">How closely predictions match actual values</p>
+        </div>
+
+        <div class="stats-metric-area">
+          <div class="stats-panel-kicker"><span>EVALUATION METRICS</span><span>02 / 03</span></div>
+          <div class="stats-metric-grid">
+            <article class="stats-metric-card">
+              <div class="stats-metric-icon">⌁</div>
+              <span>TEST MAE</span>
+              <strong id="test-mae">—</strong>
+              <small>Mean absolute error</small>
+            </article>
+            <article class="stats-metric-card">
+              <div class="stats-metric-icon">⌖</div>
+              <span>TEST RMSE</span>
+              <strong id="test-rmse">—</strong>
+              <small>Root mean squared error</small>
+            </article>
+            <article class="stats-metric-card">
+              <div class="stats-metric-icon">▦</div>
+              <span>TRAINING ROWS</span>
+              <strong id="rows-count">—</strong>
+              <small>Records used to train</small>
+            </article>
+          </div>
+          <div class="stats-data-foot"><span class="stats-data-pulse"></span> Metrics are read directly from the prediction API</div>
+        </div>
+      </div>
+
+      <div class="stats-comparison-panel surface-card reveal">
+        <div class="stats-comparison-copy">
+          <div class="stats-panel-kicker"><span>MODEL COMPARISON</span><span>03 / 03</span></div>
+          <h3>Training vs testing <span>R²</span></h3>
+          <p>Compare how well the model fits its training data against unseen test data. A closer match indicates more consistent performance.</p>
+          <div class="stats-comparison-legend"><i></i> R² SCORE <span>·</span> HIGHER IS BETTER</div>
+        </div>
+        <div class="r2-chart">
+          <div class="bar-row"><span>Training</span><div class="bar-track"><div id="train-r2-bar" class="bar-fill"></div></div><b id="train-r2">—</b></div>
+          <div class="bar-row"><span>Testing</span><div class="bar-track"><div id="test-r2-bar" class="bar-fill"></div></div><b id="test-r2-bar-label">—</b></div>
+          <p id="metrics-scale" class="metrics-scale">MAE and RMSE are shown on the log1p target scale.</p>
+        </div>
       </div>
     </section>
   </main>
-  <footer><span>AUTO<span class="accent">VALUE</span></span><span>Used Car Price Estimator · Machine Learning Project</span></footer>
+
+  <footer class="site-footer" id="site-footer">
+    <div class="footer-main">
+      <div class="footer-about">
+        <a class="footer-brand" href="#introduction" aria-label="SPIDERDRIVE AI, back to overview">
+          <span class="footer-brand-symbol" aria-hidden="true">✳</span>
+          <span class="footer-brand-wordmark">SPIDER<span>DRIVE</span><small>AI VALUATION LAB</small></span>
+        </a>
+        <p>A machine-learning project that estimates used-car values from the details that matter. Clear vehicle insights, a quick prediction, and a smarter starting point for your next move.</p>
+        <div class="footer-status"><span class="footer-status-dot"></span> VEHICLE INTELLIGENCE / ONLINE</div>
+      </div>
+
+      <nav class="footer-column footer-pages" aria-label="Footer pages">
+        <h2>EXPLORE</h2>
+        <a href="#introduction"><span>Overview</span><small>01</small></a>
+        <a href="#predict"><span>Price estimator</span><small>02</small></a>
+        <a href="#statistics"><span>Model intelligence</span><small>03</small></a>
+      </nav>
+
+      <div class="footer-column footer-project">
+        <h2>PROJECT DETAILS</h2>
+        <dl>
+          <div><dt>Dataset</dt><dd>CarDekho used-car records</dd></div>
+          <div><dt>ML model</dt><dd>Linear Regression</dd></div>
+          <div><dt>Prediction service</dt><dd>FastAPI</dd></div>
+        </dl>
+      </div>
+    </div>
+
+    <div class="footer-bottom">
+      <span>© 2026 SPIDERDRIVE AI. ALL RIGHTS RESERVED.</span>
+      <span class="footer-disclaimer">Predictions are estimates and may differ from actual market or sale prices.</span>
+      <a href="#introduction" class="back-top">BACK TO TOP <b aria-hidden="true">↑</b></a>
+    </div>
+  </footer>
+
   <script src="js/app.js"></script>
 </body>
 </html>
