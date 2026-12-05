@@ -12,7 +12,7 @@ const heroCarName = document.getElementById("hero-car-name");
 const currentYear = new Date().getFullYear();
 
 // Keep the existing display conversion used by the original frontend.
-const INR_TO_USD = 92.93;
+const INR_TO_USD = 92.90;
 
 const allowed = {
     fuel: ["Petrol", "Diesel", "CNG", "LPG", "Electric"],
